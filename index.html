@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理学习互动平台 - AI助手</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <div class="min-h-screen flex flex-col">
+        <!-- 顶部导航 -->
+        <header class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-blue-400">🔬 物理探索实验室</h1>
+                <div class="flex gap-3">
+                    <button onclick="switchTopic('friction')" class="topic-btn active" data-topic="friction">
+                        摩擦力
+                    </button>
+                    <button onclick="switchTopic('sound')" class="topic-btn" data-topic="sound">
+                        声音传播
+                    </button>
+                    <button onclick="switchTopic('dissolution')" class="topic-btn" data-topic="dissolution">
+                        溶解现象
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 flex overflow-hidden">
+            <!-- 左侧：可视化画布 -->
+            <div class="flex-1 flex flex-col bg-gray-800 p-6">
+                <div class="bg-gray-900 rounded-lg overflow-hidden flex-1 flex items-center justify-center">
+                    <div id="canvas-container"></div>
+                </div>
+
+                <!-- 动画控制 -->
+                <div class="mt-4 flex gap-3 justify-center">
+                    <button onclick="toggleAnimation()" class="control-btn" id="playPauseBtn">
+                        ⏸️ 暂停
+                    </button>
+                    <button onclick="resetAnimation()" class="control-btn">
+                        🔄 重置
+                    </button>
+                    <button onclick="toggleSpeed()" class="control-btn" id="speedBtn">
+                        🐢 慢速
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧：控制面板和AI对话 -->
+            <div class="w-96 bg-gray-800 border-l border-gray-700 flex flex-col">
+                <!-- 参数控制面板 -->
+                <div class="p-6 border-b border-gray-700">
+                    <h2 class="text-lg font-bold mb-4 text-orange-400">⚙️ 参数调节</h2>
+                    <div id="controls-container">
+                        <!-- 动态加载控制项 -->
+                    </div>
+                </div>
+
+                <!-- 知识点卡片 -->
+                <div class="p-6 border-b border-gray-700 bg-blue-900 bg-opacity-20">
+                    <h3 class="text-sm font-bold mb-2 text-blue-300">💡 知识点</h3>
+                    <p id="knowledge-card" class="text-sm text-gray-300 leading-relaxed">
+                        选择一个主题开始探索吧！
+                    </p>
+                </div>
+
+                <!-- AI对话区 -->
+                <div class="flex-1 flex flex-col p-6 overflow-hidden">
+                    <h2 class="text-lg font-bold mb-3 text-orange-400">🤖 AI学习助手</h2>
+
+                    <!-- 对话历史 -->
+                    <div id="chat-history" class="flex-1 overflow-y-auto mb-3 space-y-3">
+                        <div class="text-sm text-gray-400 text-center py-4">
+                            点击下方问题或输入你的疑问
+                        </div>
+                    </div>
+
+                    <!-- 预设问题 -->
+                    <div id="preset-questions" class="mb-3 flex flex-wrap gap-2">
+                        <!-- 动态加载预设问题 -->
+                    </div>
+
+                    <!-- 输入框 -->
+                    <div class="flex gap-2">
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="输入你的问题..."
+                            class="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                            onkeypress="if(event.key==='Enter') sendMessage()"
+                        >
+                        <button onclick="sendMessage()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm font-medium">
+                            发送
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部提示 -->
+        <footer class="bg-gray-800 border-t border-gray-700 px-6 py-3 text-center text-sm text-gray-400">
+            💡 提示：拖动滑块改变参数，观察动画变化，随时向AI提问
+        </footer>
+    </div>
+
+    <!-- API密钥配置弹窗 -->
+    <div id="api-config-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-xl font-bold mb-4">配置自定义API密钥（可选）</h3>
+            <p class="text-sm text-gray-300 mb-4">
+                系统已内置API密钥，可直接使用。如需使用自己的密钥，请在下方输入。
+            </p>
+            <input
+                type="password"
+                id="api-key-input"
+                placeholder="输入自定义API密钥（可选）"
+                class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 mb-4 focus:outline-none focus:border-blue-500"
+            >
+            <div class="flex gap-3">
+                <button onclick="saveApiKey()" class="flex-1 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-medium">
+                    保存
+                </button>
+                <button onclick="closeApiModal()" class="flex-1 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded font-medium">
+                    使用默认
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ai-chat.js"></script>
+    <script src="js/physics/friction.js"></script>
+    <script src="js/physics/sound.js"></script>
+    <script src="js/physics/dissolution.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
